@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Interest Calculator | Financial Tool</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-dark: #0f172a;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --accent: #10b981;
+            --accent-alt: #f43f5e;
+        }
+
+        /* Theme Overrides */
+        body.light-theme {
+            --bg-dark: #f1f5f9;
+            --primary: #2563eb;
+            --glass-bg: rgba(255, 255, 255, 0.8);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --text-main: #1e293b;
+            --text-dim: #64748b;
+        }
+
+        body.light-theme .btn-secondary {
+            background: rgba(0, 0, 0, 0.05);
+            color: #1e293b;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        body.light-theme th {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .theme-card.active {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 15px var(--primary);
+            transform: scale(1.05);
+        }
+
+        body.light-theme .result-card {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        body.light-theme .breakdown {
+            background: rgba(0, 0, 0, 0.02);
+            color: #1e293b;
+        }
+
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            transition: background 0.3s ease, border-color 0.3s ease, color 0.15s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        body {
+            background: var(--bg-dark);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .app-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .tagline {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+        }
+
+        /* Selector */
+        .calculator-selector {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+        }
+
+        .calc-type-btn {
+            flex: 1 1 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1rem 0.5rem;
+            min-height: 100px;
+            border: 2px solid var(--glass-border);
+            border-radius: 1.25rem;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-dim);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calc-type-btn i {
+            font-size: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .calc-type-btn span {
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .calc-type-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .calc-type-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .calc-type-btn.active i {
+            transform: scale(1.1);
+        }
+
+        .calc-type-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .calc-type-btn:hover:not(.active) i {
+            transform: scale(1.15);
+            color: var(--primary);
+        }
+
+        /* Panel */
+        .calculator-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 2rem;
+            padding: 2.5rem;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h2 {
+            margin-bottom: 0.5rem;
+            font-size: 1.75rem;
+        }
+
+        .formula {
+            color: var(--primary);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+        }
+
+        /* Inputs */
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dim);
+        }
+
+        input,
+        select {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 0.75rem;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        /* Results */
+        .result-panel {
+            margin-top: 2.5rem;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 2rem;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+        }
+
+        .result-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .result-value.interest {
+            color: var(--accent);
+        }
+
+        .result-value.total {
+            color: var(--primary);
+        }
+
+        .result-value.emi {
+            color: #f59e0b;
+        }
+
+        .breakdown {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(16, 185, 129, 0.05);
+            border-left: 4px solid var(--accent);
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Schedule Table */
+        .schedule-table {
+            margin-top: 2rem;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-dim);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 4rem;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .calculator-panel {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top"
+                style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div class="logo">
+                    <div class="logo-icon">💰</div>
+                    <h1>Master Interest Calculator</h1>
+                </div>
+                <div class="theme-switch-container" style="display: flex; align-items: center; gap: 10px;">
+                    <button class="calc-type-btn" data-type="themes" style="min-height: auto; padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; margin: 0; flex-direction: row; gap: 5px; color: #000000;">
+                        <i class="fas fa-palette" style="font-size: 1rem; color: #000000;"></i>
+                        <span style="font-size: 0.75rem;">Themes</span>
+                    </button>
+                    <select id="theme-select" class="theme-dropdown"
+                        style="padding: 8px 12px; border-radius: 8px; background: var(--glass-bg); border: 1px solid var(--glass-border); cursor: pointer; outline: none;">
+                        <option value="default">Dark Mode</option>
+                        <option value="light">Day Mode</option>
+                    </select>
+                </div>
+            </div>
+            <p class="tagline">Calculate Simple, Compound, EMI & More | Built By Vasant Bhor</p>
+        </header>
+
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Calculator Type Selector -->
+            <div class="calculator-selector">
+                <button class="calc-type-btn active" data-type="simple">
+                    <i class="fas fa-calculator"></i>
+                    <span>Simple Interest</span>
+                </button>
+                <button class="calc-type-btn" data-type="compound">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Compound Interest</span>
+                </button>
+                <button class="calc-type-btn" data-type="emi">
+                    <i class="fas fa-home"></i>
+                    <span>EMI Calculator</span>
+                </button>
+                <button class="calc-type-btn" data-type="reducing">
+                    <i class="fas fa-arrow-trend-down"></i>
+                    <span>Reducing EMI</span>
+                </button>
+                <button class="calc-type-btn" data-type="daywise">
+                    <i class="fas fa-calendar-days"></i>
+                    <span>Daywise Interest</span>
+                </button>
+                <button class="calc-type-btn" data-type="rd">
+                    <i class="fas fa-piggy-bank"></i>
+                    <span>RD Calculator</span>
+                </button>
+                <button class="calc-type-btn" data-type="loan-cutting">
+                    <i class="fas fa-scissors"></i>
+                    <span>Loan Cutting</span>
+                </button>
+                <button class="calc-type-btn" data-type="gold-loan-cutting">
+                    <i class="fas fa-coins"></i>
+                    <span>Gold Loan Cutting</span>
+                </button>
+                <button class="calc-type-btn" data-type="vehicle-loan">
+                    <i class="fas fa-motorcycle"></i>
+                    <span>Vehicle Loan</span>
+                </button>
+            </div>
+
+
+            <!-- Simple Interest Calculator -->
+            <div id="simple-calculator" class="calculator-panel active">
+                <h2>Simple Interest Calculator</h2>
+                <p class="formula">Formula: SI = (P × R × (Months/12)) / 100</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="si-principal">Principal Amount (₹)</label>
+                        <input type="number" id="si-principal" placeholder="10000" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="si-rate">Rate of Interest (% per annum)</label>
+                        <input type="number" id="si-rate" placeholder="10" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="si-time">Time Period (months)</label>
+                        <input type="number" id="si-time" placeholder="24" step="1">
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="calculateSimpleInterest()">Calculate</button>
+                    <button class="btn btn-secondary" onclick="generatePDF('simple-calculator')"
+                        style="margin-top: 10px;">📥 Download Report</button>
+                </div>
+
+
+                <div id="si-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">Simple Interest</span>
+                            <span class="result-value interest" id="si-interest">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Amount</span>
+                            <span class="result-value total" id="si-total">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="breakdown" id="si-breakdown"></div>
+                </div>
+            </div>
+
+            <!-- Compound Interest Calculator -->
+            <div id="compound-calculator" class="calculator-panel hidden">
+                <h2>Compound Interest Calculator</h2>
+                <p class="formula">Formula: A = P(1 + r/n)^(nt)</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="ci-principal">Principal Amount (₹)</label>
+                        <input type="number" id="ci-principal" placeholder="10000" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="ci-rate">Annual Interest Rate (%)</label>
+                        <input type="number" id="ci-rate" placeholder="10" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="ci-time">Time Period (months)</label>
+                        <input type="number" id="ci-time" placeholder="24" step="1">
+                    </div>
+                    <div class="input-group">
+                        <label for="ci-frequency">Compounding Frequency</label>
+                        <select id="ci-frequency">
+                            <option value="1">Annually</option>
+                            <option value="2">Semi-Annually</option>
+                            <option value="4" selected>Quarterly</option>
+                            <option value="12">Monthly</option>
+                            <option value="365">Daily</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="calculateCompoundInterest()">Calculate</button>
+                </div>
+
+                <div id="ci-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">Compound Interest</span>
+                            <span class="result-value interest" id="ci-interest">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Amount</span>
+                            <span class="result-value total" id="ci-total">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="breakdown" id="ci-breakdown"></div>
+                    <button class="btn btn-secondary" onclick="generatePDF('compound-calculator')">📥 Download
+                        Report</button>
+                    <div id="ci-schedule" class="schedule-table"></div>
+                </div>
+            </div>
+
+            <!-- EMI Calculator -->
+            <div id="emi-calculator" class="calculator-panel hidden">
+                <h2>EMI Calculator</h2>
+                <p class="formula">Formula: EMI = [P × r × (1+r)^n] / [(1+r)^n - 1]</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="emi-principal">Loan Amount (₹)</label>
+                        <input type="number" id="emi-principal" placeholder="500000" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="emi-rate">Annual Interest Rate (%)</label>
+                        <input type="number" id="emi-rate" placeholder="10" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="emi-tenure">Loan Tenure (months)</label>
+                        <input type="number" id="emi-tenure" placeholder="60" step="1">
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="calculateEMI()">Calculate</button>
+                </div>
+
+                <div id="emi-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">Monthly EMI</span>
+                            <span class="result-value emi" id="emi-amount">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Interest</span>
+                            <span class="result-value interest" id="emi-interest">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Payment</span>
+                            <span class="result-value total" id="emi-total">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="breakdown" id="emi-breakdown"></div>
+                    <button class="btn btn-secondary" onclick="generatePDF('emi-calculator')">📥 Download
+                        Report</button>
+                    <div id="emi-schedule" class="schedule-table"></div>
+                </div>
+            </div>
+
+            <!-- Reducing EMI Calculator -->
+            <div id="reducing-calculator" class="calculator-panel hidden">
+                <h2>Reducing EMI Calculator (Fixed Principal)</h2>
+                <p class="formula">Reducing Balance: Fixed Principal + Interest on Current Balance</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="red-principal">Loan Amount (₹)</label>
+                        <input type="number" id="red-principal" placeholder="500000" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="red-rate">Annual Interest Rate (%)</label>
+                        <input type="number" id="red-rate" placeholder="10" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="red-tenure">Loan Tenure (months)</label>
+                        <input type="number" id="red-tenure" placeholder="60" step="1">
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="calculateReducingEMI()">Calculate</button>
+                </div>
+
+                <div id="red-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">First Month EMI</span>
+                            <span class="result-value emi" id="red-emi-first">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Last Month EMI</span>
+                            <span class="result-value total" id="red-emi-last">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Interest</span>
+                            <span class="result-value interest" id="red-interest">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Payment</span>
+                            <span class="result-value total" id="red-total">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="breakdown" id="red-breakdown"></div>
+                    <button class="btn btn-secondary" onclick="generatePDF('reducing-calculator')">📥 Download
+                        Report</button>
+                    <div id="red-schedule" class="schedule-table"></div>
+                </div>
+            </div>
+
+            <!-- Daywise Calculator -->
+            <div id="daywise-calculator" class="calculator-panel hidden">
+                <h2>Daywise Interest Calculator</h2>
+                <p class="formula">Formula: Interest = (Principal × Rate × Days) / (100 × 365)</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="dw-principal">Principal Amount (₹)</label>
+                        <input type="number" id="dw-principal" placeholder="10000" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="dw-rate">Rate of Interest (%)</label>
+                        <input type="number" id="dw-rate" placeholder="10" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="dw-start-date">Start Date (dd/mm/yyyy)</label>
+                        <input type="text" id="dw-start-date" placeholder="dd/mm/yyyy">
+                    </div>
+                    <div class="input-group">
+                        <label for="dw-current-date">Current Date (End Date) (dd/mm/yyyy)</label>
+                        <input type="text" id="dw-current-date" placeholder="dd/mm/yyyy">
+                    </div>
+                    <div class="input-group">
+                        <label for="dw-days-display">Total Days</label>
+                        <input type="text" id="dw-days-display" readonly placeholder="0">
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="calculateDaywiseInterest()">Calculate</button>
+                    <button class="btn btn-secondary" onclick="generatePDF('daywise-calculator')"
+                        style="margin-top: 10px;">📥 Download Report</button>
+                </div>
+
+
+                <div id="dw-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">Total Days</span>
+                            <span class="result-value days" id="dw-total-days">0</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Interest Earned</span>
+                            <span class="result-value interest" id="dw-interest">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Amount</span>
+                            <span class="result-value total" id="dw-total">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="breakdown" id="dw-breakdown"></div>
+                </div>
+            </div>
+
+            <!-- RD Calculator -->
+            <div id="rd-calculator" class="calculator-panel hidden">
+                <h2>Recurring Deposit (RD) Calculator</h2>
+                <p class="formula">Formula: Maturity Value with quarterly compounding</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="rd-deposit">Monthly Deposit (₹)</label>
+                        <input type="number" id="rd-deposit" placeholder="1000" step="1">
+                    </div>
+                    <div class="input-group">
+                        <label for="rd-rate">Annual Interest Rate (%)</label>
+                        <input type="number" id="rd-rate" placeholder="7" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="rd-tenure">Tenure (Months)</label>
+                        <input type="number" id="rd-tenure" placeholder="12" step="1">
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="calculateRD()">Calculate</button>
+                </div>
+
+                <div id="rd-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">Total Investment</span>
+                            <span class="result-value total" id="rd-total-investment">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Interest Earned</span>
+                            <span class="result-value interest" id="rd-total-interest">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Maturity Value</span>
+                            <span class="result-value emi" id="rd-maturity-value">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="breakdown" id="rd-breakdown"></div>
+                    <button class="btn btn-secondary" onclick="generatePDF('rd-calculator')">📥 Download Report</button>
+                    <div id="rd-schedule" class="schedule-table"></div>
+                </div>
+            </div>
+
+            <!-- Loan Cutting Calculator -->
+            <div id="loan-cutting-calculator" class="calculator-panel hidden">
+                <h2>Loan Cutting Calculator</h2>
+                <p class="formula">Calculates deductions: Shares, Deposit, Fees, and Stationary</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="lc-amount">Loan Amount (₹)</label>
+                        <input type="number" id="lc-amount" placeholder="500000" step="1000">
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="calculateLoanCutting()">Calculate Deductions</button>
+                </div>
+
+                <div id="lc-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">Net Disbursal</span>
+                            <span class="result-value total" id="lc-net-disbursal">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Deduction</span>
+                            <span class="result-value interest" id="lc-total-deduction">₹0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="schedule-table" id="lc-details-table">
+                        <!-- Table populated by JS -->
+                    </div>
+
+                    <div style="margin-top: 1.5rem;">
+                        <button class="btn btn-secondary" onclick="generatePDF('loan-cutting-calculator')">📥 Download
+                            Report</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gold Loan Cutting Calculator -->
+            <div id="gold-loan-cutting-calculator" class="calculator-panel hidden">
+                <h2>Gold Loan Cutting Calculator</h2>
+                <p class="formula">Logic: <=10k: ₹50 | 11k-2L: 0.25% | >2L: ₹1000</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="glc-amount">Loan Amount (₹)</label>
+                        <input type="number" id="glc-amount" placeholder="50000" step="100">
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="calculateGoldLoanCutting()">Calculate Deductions</button>
+                    <button class="btn btn-secondary" onclick="generatePDF('gold-loan-cutting-calculator')"
+                        style="margin-top: 10px;">📥 Download Report</button>
+                </div>
+
+                <div id="glc-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">Net Disbursal</span>
+                            <span class="result-value total" id="glc-net-disbursal">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Cutting Amount</span>
+                            <span class="result-value interest" id="glc-cutting-amount">₹0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="schedule-table" id="glc-details-table">
+                        <!-- Table populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Loan Calculator -->
+            <div id="vehicle-loan-calculator" class="calculator-panel hidden">
+                <h2>Vehicle Loan Calculator</h2>
+                <p class="formula">Deductions: Shares(5%), Deposit(2%), Processing(0.25%), Building(0.25%) + Stationary
+                </p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="vl-amount">Loan Amount (₹)</label>
+                        <input type="number" id="vl-amount" placeholder="100000" step="1000">
+                    </div>
+                    <div class="input-group">
+                        <label for="vl-type">Vehicle Type</label>
+                        <select id="vl-type">
+                            <option value="2-wheeler">2 Wheeler</option>
+                            <option value="4-wheeler">4 Wheeler</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="calculateVehicleLoan()">Calculate Quote</button>
+                </div>
+
+                <div id="vl-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">Net Disbursal</span>
+                            <span class="result-value total" id="vl-net-disbursal">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Deductions</span>
+                            <span class="result-value interest" id="vl-total-deduction">₹0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="schedule-table" id="vl-breakdown-table">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div style="margin-top: 1.5rem;">
+                        <button class="btn btn-secondary" onclick="generatePDF('vehicle-loan-calculator')">📥 Download
+                            Report</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Themes Settings Panel -->
+            <div id="themes-calculator" class="calculator-panel hidden">
+                <h2>Theme Settings</h2>
+                <p class="tagline">Personalize your calculation experience</p>
+                <div class="input-grid"
+                    style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 2rem;">
+                    <div class="theme-card" onclick="applyTheme('default')"
+                        style="cursor: pointer; padding: 2rem; background: rgba(15, 23, 42, 0.8); border: 2px solid var(--glass-border); border-radius: 1.5rem; text-align: center; transition: all 0.3s; color: #ffffff;">
+                        <div
+                            style="width: 50px; height: 50px; background: #6366f1; border-radius: 50%; margin: 0 auto 15px; border: 3px solid white;">
+                        </div>
+                        <span style="font-weight: 700; color: #000000;">Dark Mode</span>
+                    </div>
+                    <div class="theme-card" onclick="applyTheme('light')"
+                        style="cursor: pointer; padding: 2rem; background: rgba(241, 245, 249, 0.8); border: 2px solid var(--glass-border); border-radius: 1.5rem; text-align: center; color: #000000; transition: all 0.3s;">
+                        <div
+                            style="width: 50px; height: 50px; background: #2563eb; border-radius: 50%; margin: 0 auto 15px; border: 3px solid #1e293b;">
+                        </div>
+                        <span style="font-weight: 700;">Day Mode</span>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Master Financial Calculator &copy; 2026 | Built By Vasant Bhor | <span
+                    style="color: var(--primary); font-weight: bold;">v2.1 Fixed</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Check for Google Chrome - Wait for DOM to load
+        document.addEventListener('DOMContentLoaded', function () {
+            const isChrome = /Chrome/.test(navigator.userAgent) && /Google Inc/.test(navigator.vendor);
+            const isEdge = /Edg/.test(navigator.userAgent);
+
+            if (!isChrome && !isEdge) {
+                const overlay = document.createElement('div');
+                overlay.id = 'browser-overlay';
+                overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f172a; color: #fff; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: "Segoe UI", sans-serif; padding: 20px;';
+                overlay.innerHTML = `
+                    <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">⚠️ Access Optimized</h1>
+                    <p style="font-size: 1.2rem; max-width: 600px; margin-bottom: 2rem;">This application is optimized for Google Chrome & Microsoft Edge for accurate calculations and high-quality PDF reports.</p>
+                    <button onclick="document.getElementById('browser-overlay').remove(); document.body.style.overflow='auto';" style="padding: 12px 24px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Continue Anyway</button>
+                `;
+                document.body.appendChild(overlay);
+                document.body.style.overflow = 'hidden';
+            }
+            loadTheme();
+            setupThemeListener();
+            setupTabNavigation();
+
+            // Auto-update days in Daywise
+            const dwStart = document.getElementById('dw-start-date');
+            const dwEnd = document.getElementById('dw-current-date');
+            if (dwStart) dwStart.addEventListener('input', handleDateInput);
+            if (dwEnd) dwEnd.addEventListener('input', handleDateInput);
+        });
+
+        function applyTheme(theme) {
+            document.body.className = '';
+            if (theme !== 'default') {
+                document.body.classList.add(`${theme}-theme`);
+            }
+            localStorage.setItem('p6_site_theme', theme);
+
+            // Sync Dropdown
+            const select = document.getElementById('theme-select');
+            if (select) select.value = theme;
+
+            // Sync Cards
+            document.querySelectorAll('.theme-card').forEach(card => {
+                card.classList.remove('active');
+                const cardTheme = card.getAttribute('onclick')?.match(/'([^']+)'/)?.[1];
+                if (cardTheme === theme) {
+                    card.classList.add('active');
+                }
+            });
+
+            // Brief Visual feedback hint
+            const feedback = document.createElement('div');
+            feedback.style.cssText = 'position:fixed; bottom:20px; right:20px; background:var(--primary); color:white; padding:10px 20px; border-radius:30px; font-size:12px; font-weight:bold; z-index:9999; animation: slideUp 0.3s ease-out;';
+            feedback.innerHTML = `<i class="fas fa-check-circle"></i> Theme: ${theme.charAt(0).toUpperCase() + theme.slice(1)} Applied`;
+            document.body.appendChild(feedback);
+            setTimeout(() => {
+                feedback.style.opacity = '0';
+                feedback.style.transform = 'translateY(20px)';
+                setTimeout(() => feedback.remove(), 300);
+            }, 2000);
+        }
+
+        function loadTheme() {
+            const saved = localStorage.getItem('p6_site_theme') || 'default';
+            applyTheme(saved);
+        }
+
+        function setupThemeListener() {
+            const select = document.getElementById('theme-select');
+            if (select) {
+                select.addEventListener('change', (e) => applyTheme(e.target.value));
+            }
+        }
+
+        function setupTabNavigation() {
+            const tabs = document.querySelectorAll('.calc-type-btn');
+            const panels = document.querySelectorAll('.calculator-panel');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    panels.forEach(p => p.classList.add('hidden'));
+
+                    tab.classList.add('active');
+                    const type = tab.getAttribute('data-type');
+                    const panel = document.getElementById(`${type}-calculator`);
+                    if (panel) panel.classList.remove('hidden');
+                });
+            });
+        }
+
+        // Utility: Format Currency
+        function fmt(num) {
+            return '₹' + parseFloat(num).toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // 1. Simple Interest (SI) - Month Based
+        function calculateSimpleInterest() {
+            const p = parseFloat(document.getElementById('si-principal').value) || 0;
+            const r = parseFloat(document.getElementById('si-rate').value) || 0;
+            const m = parseFloat(document.getElementById('si-time').value) || 0;
+
+            if (p <= 0 || r <= 0 || m <= 0) return alert("Please enter valid values.");
+
+            // Formula: SI = (P * R * T_years) / 100
+            // T_years = Months / 12
+            const si = (p * r * (m / 12)) / 100;
+            const total = p + si;
+
+            document.getElementById('si-interest').textContent = fmt(si);
+            document.getElementById('si-total').textContent = fmt(total);
+            document.getElementById('si-result').classList.remove('hidden');
+
+            document.getElementById('si-breakdown').innerHTML = `
+                For a principal of <strong>${fmt(p)}</strong> at <strong>${r}%</strong> interest for <strong>${m} months</strong>:<br>
+                • Interest per month: ${fmt(si / m)}<br>
+                • Total Interest: <strong>${fmt(si)}</strong>
+            `;
+        }
+
+        // 2. Compound Interest (CI) - Month Based
+        function calculateCompoundInterest() {
+            const p = parseFloat(document.getElementById('ci-principal').value) || 0;
+            const r = parseFloat(document.getElementById('ci-rate').value) || 0;
+            const m = parseFloat(document.getElementById('ci-time').value) || 0;
+            const n = parseInt(document.getElementById('ci-frequency').value) || 1;
+
+            if (p <= 0 || r <= 0 || m <= 0) return alert("Please enter valid values.");
+
+            // Formula: A = P(1 + r/n)^(nt)
+            // t = m / 12 (years)
+            const t = m / 12;
+            const rate_dec = r / 100;
+            const amount = p * Math.pow((1 + rate_dec / n), (n * t));
+            const ci = amount - p;
+
+            document.getElementById('ci-interest').textContent = fmt(ci);
+            document.getElementById('ci-total').textContent = fmt(amount);
+            document.getElementById('ci-result').classList.remove('hidden');
+
+            // Schedule (Monthly projection)
+            let scheduleHtml = '<table><thead><tr><th>SR. NO.</th><th>Bgn Balance</th><th>Interest</th><th>End Balance</th></tr></thead><tbody>';
+            let currentBalance = p;
+            // For projection, we approximate monthly CI
+            const monthlyRate = Math.pow(1 + rate_dec / n, n / 12) - 1;
+
+            for (let i = 1; i <= m; i++) {
+                let monthlyInt = currentBalance * monthlyRate;
+                let endBalance = currentBalance + monthlyInt;
+                scheduleHtml += `<tr><td>${i}</td><td>${fmt(currentBalance)}</td><td>${fmt(monthlyInt)}</td><td>${fmt(endBalance)}</td></tr>`;
+                currentBalance = endBalance;
+            }
+            scheduleHtml += '</tbody></table>';
+            document.getElementById('ci-schedule').innerHTML = scheduleHtml;
+        }
+
+        // 3. EMI Calculator (Standard PMT)
+        function calculateEMI() {
+            const p = parseFloat(document.getElementById('emi-principal').value) || 0;
+            const r = parseFloat(document.getElementById('emi-rate').value) / 100 / 12; // monthly rate
+            const n = parseFloat(document.getElementById('emi-tenure').value) || 0;
+
+            if (p <= 0 || r <= 0 || n <= 0) return alert("Please enter valid values.");
+
+            // EMI = [P x r x (1+r)^n] / [((1+r)^n)-1]
+            const emi = (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+            const totalPay = emi * n;
+            const totalInt = totalPay - p;
+
+            document.getElementById('emi-amount').textContent = fmt(emi);
+            document.getElementById('emi-interest').textContent = fmt(totalInt);
+            document.getElementById('emi-total').textContent = fmt(totalPay);
+            document.getElementById('emi-result').classList.remove('hidden');
+
+            // Amortization Schedule
+            let schHtml = '<table><thead><tr><th>SR. NO.</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>';
+            let bal = p;
+            for (let i = 1; i <= n; i++) {
+                let intPart = bal * r;
+                let priPart = emi - intPart;
+                bal -= priPart;
+                if (bal < 0) bal = 0;
+                schHtml += `<tr><td>${i}</td><td>${fmt(emi)}</td><td>${fmt(priPart)}</td><td>${fmt(intPart)}</td><td>${fmt(bal)}</td></tr>`;
+            }
+            schHtml += '</tbody></table>';
+            document.getElementById('emi-schedule').innerHTML = schHtml;
+        }
+
+        // 4. Reducing EMI (Fixed Principal)
+        function calculateReducingEMI() {
+            const p = parseFloat(document.getElementById('red-principal').value) || 0;
+            const annualR = parseFloat(document.getElementById('red-rate').value) || 0;
+            const n = parseFloat(document.getElementById('red-tenure').value) || 0;
+
+            if (p <= 0 || annualR <= 0 || n <= 0) return alert("Please enter valid values.");
+
+            const fixedPri = p / n;
+            const monthlyR = (annualR / 100) / 12;
+
+            let totalInt = 0;
+            let schHtml = '<table><thead><tr><th>SR. NO.</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>';
+            let bal = p;
+            let firstEMI = 0, lastEMI = 0;
+
+            for (let i = 1; i <= n; i++) {
+                let intPart = bal * monthlyR;
+                let emi = fixedPri + intPart;
+                totalInt += intPart;
+                bal -= fixedPri;
+                if (i === 1) firstEMI = emi;
+                if (i === n) lastEMI = emi;
+                schHtml += `<tr><td>${i}</td><td>${fmt(emi)}</td><td>${fmt(fixedPri)}</td><td>${fmt(intPart)}</td><td>${fmt(Math.max(0, bal))}</td></tr>`;
+            }
+            schHtml += '</tbody></table>';
+
+            document.getElementById('red-emi-first').textContent = fmt(firstEMI);
+            document.getElementById('red-emi-last').textContent = fmt(lastEMI);
+            document.getElementById('red-interest').textContent = fmt(totalInt);
+            document.getElementById('red-total').textContent = fmt(p + totalInt);
+            document.getElementById('red-schedule').innerHTML = schHtml;
+            document.getElementById('red-result').classList.remove('hidden');
+        }
+
+        // 5. Daywise Interest
+        function calculateDaywiseInterest() {
+            const p = parseFloat(document.getElementById('dw-principal').value) || 0;
+            const r = parseFloat(document.getElementById('dw-rate').value) || 0;
+            const startStr = document.getElementById('dw-start-date').value.trim();
+            const endStr = document.getElementById('dw-current-date').value.trim();
+
+            if (!startStr || !endStr || p <= 0) return alert("Enter valid dates and principal.");
+
+            // Parse dd/mm/yyyy format
+            const d1 = parseDDMMYYYY(startStr);
+            const d2 = parseDDMMYYYY(endStr);
+
+            if (!d1 || !d2) return alert("Invalid date format. Please use dd/mm/yyyy format.");
+
+            // Inclusive difference
+            const diffTime = Math.abs(d2 - d1);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+
+            const interest = (p * r * diffDays) / (100 * 365);
+
+            document.getElementById('dw-total-days').textContent = diffDays;
+            document.getElementById('dw-days-display').value = diffDays;
+            document.getElementById('dw-interest').textContent = fmt(interest);
+            document.getElementById('dw-total').textContent = fmt(p + interest);
+            document.getElementById('dw-result').classList.remove('hidden');
+
+            // Update breakdown with formatted dates
+            document.getElementById('dw-breakdown').innerHTML = `
+                From <strong>${startStr}</strong> to <strong>${endStr}</strong>:<br>
+                • Total Days: <strong>${diffDays}</strong><br>
+                • Daily Interest: ${fmt(interest / diffDays)}
+            `;
+        }
+
+        // Helper function to parse dd/mm/yyyy format
+        function parseDDMMYYYY(dateStr) {
+            const parts = dateStr.split('/');
+            if (parts.length !== 3) return null;
+
+            const day = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10);
+            const year = parseInt(parts[2], 10);
+
+            if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
+            if (day < 1 || day > 31 || month < 1 || month > 12 || year < 1900) return null;
+
+            // JavaScript Date uses 0-indexed months
+            const date = new Date(year, month - 1, day);
+
+            // Validate the date is real (e.g., not 31/02/2024)
+            if (date.getDate() !== day || date.getMonth() !== month - 1 || date.getFullYear() !== year) {
+                return null;
+            }
+
+            return date;
+        }
+
+        // 6. RD Calculator (Quarterly Compounding)
+        function calculateRD() {
+            const p = parseFloat(document.getElementById('rd-deposit').value) || 0;
+            const r = parseFloat(document.getElementById('rd-rate').value) || 0;
+            const m = parseInt(document.getElementById('rd-tenure').value) || 0;
+
+            if (p <= 0 || r <= 0 || m <= 0) return alert("Enter valid values.");
+
+            // Standard Bank RD Formula (Quarterly Compounding)
+            // Maturity Value (M) =  P * [(1 + i)^n - 1] / [1 - (1 + i)^(-1/3)]
+            // i = annual_rate / 400 (quarterly interest rate)
+            // n = tenure_in_months / 3 (number of quarters)
+
+            const i = r / 400; // quarterly rate
+            const n = m / 3;   // number of quarters
+
+            // Final Maturity Value
+            const maturityValue = p * (Math.pow(1 + i, n) - 1) / (1 - Math.pow(1 + i, -1 / 3));
+            const totalInvested = p * m;
+            const totalInterest = maturityValue - totalInvested;
+
+            document.getElementById('rd-total-investment').textContent = fmt(totalInvested);
+            document.getElementById('rd-total-interest').textContent = fmt(totalInterest);
+            document.getElementById('rd-maturity-value').textContent = fmt(maturityValue);
+            document.getElementById('rd-result').classList.remove('hidden');
+
+            // Monthly Investment Schedule
+            let schHtml = '<table><thead><tr><th>SR. NO.</th><th>Monthly Deposit</th><th>Total Invested</th><th>Interest (Accrued)</th><th>Balance</th></tr></thead><tbody>';
+
+            let totalInvestedProgress = 0;
+
+            for (let month = 1; month <= m; month++) {
+                totalInvestedProgress += p;
+
+                // Show total maturity growth month-by-month
+                const currentM = p * (Math.pow(1 + i, month / 3) - 1) / (1 - Math.pow(1 + i, -1 / 3));
+                const intForThisMonth = currentM - totalInvestedProgress;
+
+                schHtml += `<tr><td>${month}</td><td>${fmt(p)}</td><td>${fmt(totalInvestedProgress)}</td><td>${fmt(intForThisMonth)}</td><td>${fmt(currentM)}</td></tr>`;
+            }
+
+            schHtml += '</tbody></table>';
+            document.getElementById('rd-schedule').innerHTML = schHtml;
+        }
+
+        // 8. Loan Cutting Calculator
+        function calculateLoanCutting() {
+            const p = parseFloat(document.getElementById('lc-amount').value) || 0;
+            if (p <= 0) return alert("Please enter a valid Loan Amount.");
+
+            let sharesPct, depositPct, procFeePct, bldgFundPct, stationary;
+
+            // Stationary Logic: 240 (<=1L), 360 (1L-5L), 600 (>5L)
+            if (p <= 100000) {
+                stationary = 240;
+            } else if (p <= 500000) {
+                stationary = 360;
+            } else {
+                stationary = 600;
+            }
+
+            // Logic based on 25 Lac (2,500,000) threshold
+            if (p < 2500000) {
+                sharesPct = 0.05;   // 5%
+                depositPct = 0.02;  // 2%
+                procFeePct = 0.0025; // 0.25%
+                bldgFundPct = 0.0025;// 0.25%
+            } else {
+                sharesPct = 0.025;  // 2.5%
+                depositPct = 0.035; // 3.5%
+                procFeePct = 0.0025;// 0.25%
+                bldgFundPct = 0.0025;// 0.25%
+            }
+
+            // Round only shares to nearest 100
+            const shares = Math.ceil((p * sharesPct) / 100) * 100;
+            const deposit = p * depositPct;
+            const procFee = p * procFeePct;
+            const bldgFund = p * bldgFundPct;
+            const totalDeduction = shares + deposit + procFee + bldgFund + stationary;
+            const netDisbursal = p - totalDeduction;
+
+            document.getElementById('lc-net-disbursal').textContent = fmt(netDisbursal);
+            document.getElementById('lc-total-deduction').textContent = fmt(totalDeduction);
+            document.getElementById('lc-result').classList.remove('hidden');
+
+            // Populate Details Table
+            let tableHtml = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Rate / Value</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Shares</td><td>${(sharesPct * 100).toFixed(2)}%</td><td>${fmt(shares)}</td></tr>
+                        <tr><td>Fixed Deposit</td><td>${(depositPct * 100).toFixed(2)}%</td><td>${fmt(deposit)}</td></tr>
+                        <tr><td>Processing Fee</td><td>${(procFeePct * 100).toFixed(2)}%</td><td>${fmt(procFee)}</td></tr>
+                        <tr><td>Building Fund</td><td>${(bldgFundPct * 100).toFixed(2)}%</td><td>${fmt(bldgFund)}</td></tr>
+                        <tr><td>Stationary</td><td>Fixed</td><td>${fmt(stationary)}</td></tr>
+                        <tr style="font-weight: bold; background: rgba(99, 102, 241, 0.1);">
+                            <td colspan="2">TOTAL DEDUCTION</td>
+                            <td>${fmt(totalDeduction)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('lc-details-table').innerHTML = tableHtml;
+        }
+
+        // 7. Robust PDF Generation using html2pdf.js (Inputs + Results)
+        // 7. Robust PDF Generation with Visible Overlay (Definitive Visibility Fix)
+        function generatePDF(panelId) {
+            const panel = document.getElementById(panelId);
+            if (!panel) return;
+            const title = panel.querySelector('h2') ? panel.querySelector('h2').textContent : 'Report';
+
+            // Create an overlay to ensure perfect rendering
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.8);
+                z-index: 999999;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: flex-start;
+                overflow-y: auto;
+                padding: 40px 0;
+            `;
+
+            const msg = document.createElement('div');
+            msg.innerHTML = '<div style="background: #fff; color: #000; padding: 10px 20px; border-radius: 5px; margin-bottom: 20px; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">Generating PDF Report... Please wait</div>';
+            overlay.appendChild(msg);
+
+            const element = document.createElement('div');
+            element.id = 'pdf-render-temp';
+            element.style.cssText = `
+                width: 720px;
+                padding: 30px;
+                background: #ffffff !important;
+                color: #000000 !important;
+                box-shadow: 0 0 20px rgba(0,0,0,0.5);
+                font-family: Arial, sans-serif;
+            `;
+
+            // Header
+            const reportNo = 'FIN-' + Date.now().toString().slice(-6);
+            const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+            let headerHtml = `
+                <div style="border-bottom: 3px solid #000; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end;">
+                    <div>
+                        <h1 style="margin: 0; color: #000 !important; font-size: 24px; font-weight: bold;">FINANCIAL REPORT</h1>
+                        <p style="margin: 5px 0 0 0; font-size: 14px; color: #000 !important; font-weight: bold; text-transform: uppercase;">${title}</p>
+                    </div>
+                    <div style="text-align: right; line-height: 1.4; color: #000 !important;">
+                        <span style="font-size: 11px; font-weight: bold;">REPORT ID: #${reportNo}</span><br>
+                        <span style="font-size: 10px;">DATE: ${dateStr}</span>
+                    </div>
+                </div>
+            `;
+
+            // Inputs Section
+            const inputs = panel.querySelectorAll('.input-group');
+            let inputHtml = '<h3 style="font-size: 14px; color: #000 !important; margin: 0 0 10px 0; border-bottom: 2px solid #000; padding-bottom: 5px; text-transform: uppercase; font-weight: bold;">1. Input Parameters</h3>';
+            inputHtml += '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; padding: 15px; border: 2px solid #000; border-radius: 8px; background: #fff !important;">';
+            inputs.forEach(group => {
+                const labelElem = group.querySelector('label');
+                if (!labelElem) return;
+                const label = labelElem.textContent;
+                const input = group.querySelector('input, select');
+                if (!input) return;
+                const value = input.value || (input.options ? input.options[input.selectedIndex].text : '');
+                inputHtml += `<div><strong style="font-size: 10px; text-transform: uppercase; color: #000 !important;">${label}:</strong> <span style="font-size: 13px; display: block; color: #000 !important; font-weight: bold;">${value}</span></div>`;
+            });
+            inputHtml += '</div>';
+
+            // Results Section
+            const resultsPanel = panel.querySelector('.result-panel');
+            let resultsHtml = '';
+            if (resultsPanel) {
+                const resultsClone = resultsPanel.cloneNode(true);
+                resultsClone.classList.remove('hidden');
+                resultsClone.style.display = 'block';
+                resultsClone.querySelectorAll('.btn, .btn-secondary').forEach(btn => btn.remove());
+                
+                // Force every single element to have black text and explicit white/transparent backgrounds
+                resultsClone.querySelectorAll('*').forEach(item => {
+                    item.style.setProperty('color', '#000000', 'important');
+                    item.style.setProperty('background-color', item.tagName === 'TABLE' || item.classList.contains('result-card') ? '#ffffff' : 'transparent', 'important');
+                    item.style.setProperty('border-color', '#000000', 'important');
+                    item.style.setProperty('visibility', 'visible', 'important');
+                    item.style.setProperty('opacity', '1', 'important');
+
+                    // Round currency values (e.g., ₹1,234.56 -> ₹1,235)
+                    if (item.children.length === 0 && item.textContent.includes('₹')) {
+                        const val = item.textContent.replace(/[₹,]/g, '');
+                        if (!isNaN(parseFloat(val))) {
+                            const rounded = Math.round(parseFloat(val));
+                            item.textContent = '₹' + rounded.toLocaleString('en-IN');
+                        }
+                    }
+                });
+
+                resultsHtml = `
+                    <h3 style="font-size: 14px; color: #000 !important; margin: 0 0 10px 0; border-bottom: 2px solid #000; padding-bottom: 5px; text-transform: uppercase; font-weight: bold;">2. Results & Calculations</h3>
+                    <div style="background: #fff !important; color: #000 !important;">
+                        ${resultsClone.innerHTML}
+                    </div>
+                `;
+            }
+
+            // Footer
+            let footerHtml = `
+                <div style="margin-top: 40px; text-align: center; font-size: 10px; color: #000 !important; border-top: 1px solid #000; padding-top: 15px; font-style: italic;">
+                    Master Interest Calculator | Built by Vasant Bhor | Official Financial Report
+                </div>
+            `;
+
+            element.innerHTML = `
+                <div style="color: #000 !important; background: #fff !important;">
+                    ${headerHtml}
+                    ${inputHtml}
+                    ${resultsHtml}
+                    ${footerHtml}
+                </div>
+                <style>
+                    #pdf-render-temp * { color: #000 !important; border-color: #000 !important; background-color: transparent !important; visibility: visible !important; opacity: 1 !important; }
+                    #pdf-render-temp .result-grid { display: flex !important; flex-wrap: wrap !important; gap: 10px !important; margin-bottom: 15px !important; }
+                    #pdf-render-temp .result-card { min-width: 160px !important; flex: 1 1 auto !important; border: 2px solid #000 !important; padding: 12px !important; border-radius: 8px !important; text-align: center !important; background: #fff !important; }
+                    #pdf-render-temp .result-label { display: block !important; font-size: 10px !important; font-weight: bold !important; text-transform: uppercase !important; margin-bottom: 8px !important; text-align: left !important; }
+                    #pdf-render-temp .result-value { display: block !important; font-size: 18px !important; font-weight: bold !important; text-align: right !important; }
+                    #pdf-render-temp .breakdown { padding: 12px !important; border: 2px solid #000 !important; border-radius: 8px !important; margin-top: 12px !important; font-size: 12px !important; line-height: 1.4 !important; background: #fff !important; }
+                    #pdf-render-temp table { width: 100% !important; border-collapse: collapse !important; margin-top: 12px !important; border: 2px solid #000 !important; }
+                    #pdf-render-temp th { background: #eee !important; color: #000 !important; padding: 8px !important; border: 2px solid #000 !important; text-align: left !important; font-size: 10px !important; }
+                    #pdf-render-temp td { padding: 6px !important; border: 1px solid #000 !important; font-size: 11px !important; color: #000 !important; background: #fff !important; }
+                    /* Alignment specific overrides */
+                    #pdf-render-temp th:nth-child(1), #pdf-render-temp td:nth-child(1) { text-align: center !important; width: 45px; }
+                    #pdf-render-temp th:not(:nth-child(1)), #pdf-render-temp td:not(:nth-child(1)) { text-align: right !important; }
+                    #pdf-render-temp .breakdown strong { display: inline-block; width: 100%; text-align: right; }
+                </style>
+            `;
+            
+            overlay.appendChild(element);
+            document.body.appendChild(overlay);
+
+            const opt = {
+                margin: [10, 10],
+                filename: `${title.replace(/\s+/g, '_')}_Report.pdf`,
+                image: { type: 'jpeg', quality: 1.0 },
+                html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff', scrollY: 0 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Use a small delay to ensure rendering in the DOM
+            setTimeout(() => {
+                html2pdf().set(opt).from(element).save().then(() => {
+                    document.body.removeChild(overlay);
+                }).catch(err => {
+                    console.error("PDF Export Error:", err);
+                    document.body.removeChild(overlay);
+                });
+            }, 600);
+        }
+
+        // 9. Vehicle Loan Calculator
+        function calculateVehicleLoan() {
+            // Get inputs
+            const inputAmount = parseFloat(document.getElementById('vl-amount').value) || 0;
+            const type = document.getElementById('vl-type').value;
+
+            if (inputAmount <= 0) return alert("Please enter a valid Loan Amount.");
+
+            // Based on requirements:
+            // Shares: 5%
+            // Deposit: 2%
+            // Processing: 0.25%
+            // Building Fund: 0.25%
+            // Stationery: 830 (2-wheeler) or 1180 (4-wheeler)
+
+            // Round input amount to nearest 100
+            const p = Math.ceil(inputAmount / 100) * 100;
+
+            // Rates
+            const sharesPct = 0.05;   // 5%
+            const depositPct = 0.02;  // 2%
+            const procFeePct = 0.0025; // 0.25%
+            const bldgFundPct = 0.0025;// 0.25%
+
+            let stationary = 0;
+            if (type === '2-wheeler') {
+                stationary = 830;
+            } else {
+                stationary = 1180;
+            }
+
+            // Calculations
+            const shares = Math.ceil((p * sharesPct) / 100) * 100; // Round to nearest 100
+            // For other components, simple multiplication since rates are now decimals
+            const deposit = p * depositPct;
+            const procFee = p * procFeePct;
+            const bldgFund = p * bldgFundPct;
+
+            const totalDeduction = shares + deposit + procFee + bldgFund + stationary;
+            const netDisbursal = p - totalDeduction;
+
+            // Display Results
+            document.getElementById('vl-net-disbursal').textContent = fmt(netDisbursal);
+            document.getElementById('vl-total-deduction').textContent = fmt(totalDeduction);
+            document.getElementById('vl-result').classList.remove('hidden');
+
+            // Populate Breakdown Table
+            let tableHtml = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Rate / Value</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Shares</td><td>${(sharesPct * 100).toFixed(2)}%</td><td>${fmt(shares)}</td></tr>
+                        <tr><td>Deposit</td><td>${(depositPct * 100).toFixed(2)}%</td><td>${fmt(deposit)}</td></tr>
+                        <tr><td>Processing Fee</td><td>${(procFeePct * 100).toFixed(2)}%</td><td>${fmt(procFee)}</td></tr>
+                        <tr><td>Building Fund</td><td>${(bldgFundPct * 100).toFixed(2)}%</td><td>${fmt(bldgFund)}</td></tr>
+                        <tr><td>Stationery (${type === '2-wheeler' ? '2 Wheeler' : '4 Wheeler'})</td><td>Fixed</td><td>${fmt(stationary)}</td></tr>
+                        <tr style="font-weight: bold; background: rgba(99, 102, 241, 0.1);">
+                            <td colspan="2">TOTAL DEDUCTION</td>
+                            <td>${fmt(totalDeduction)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('vl-breakdown-table').innerHTML = tableHtml;
+        }
+
+        // 10. Gold Loan Cutting Calculator
+        function calculateGoldLoanCutting() {
+            const inputAmount = parseFloat(document.getElementById('glc-amount').value) || 0;
+            if (inputAmount <= 0) return alert("Please enter a valid Loan Amount.");
+
+            let cutting = 0;
+            if (inputAmount <= 10000) {
+                cutting = 50;
+            } else if (inputAmount <= 200000) {
+                cutting = inputAmount * 0.0025; // 0.25%
+            } else {
+                cutting = 1000;
+            }
+
+            const netDisbursal = inputAmount - cutting;
+
+            document.getElementById('glc-net-disbursal').textContent = fmt(netDisbursal);
+            document.getElementById('glc-cutting-amount').textContent = fmt(cutting);
+            document.getElementById('glc-result').classList.remove('hidden');
+
+            // Populate Details Table
+            let tableHtml = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Rate / Rule</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cutting Amount</td>
+                            <td>${inputAmount <= 10000 ? 'Fixed ₹50' : (inputAmount <= 200000 ? '0.25%' : 'Fixed ₹1000')}</td>
+                            <td>${fmt(cutting)}</td>
+                        </tr>
+                        <tr style="font-weight: bold; background: rgba(99, 102, 241, 0.1);">
+                            <td colspan="2">TOTAL DEDUCTION</td>
+                            <td>${fmt(cutting)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('glc-details-table').innerHTML = tableHtml;
+        }
+
+
+        // Auto-update days in Daywise
+        document.getElementById('dw-start-date').addEventListener('input', handleDateInput);
+        document.getElementById('dw-current-date').addEventListener('input', handleDateInput);
+
+        // Auto-format date input (converts 20122025 to 20/12/2025)
+        function handleDateInput(e) {
+            let value = e.target.value.replace(/\D/g, ''); // Remove non-digits
+
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2);
+            }
+            if (value.length >= 5) {
+                value = value.substring(0, 5) + '/' + value.substring(5);
+            }
+            if (value.length > 10) {
+                value = value.substring(0, 10);
+            }
+
+            e.target.value = value;
+            updateDays();
+        }
+
+        function updateDays() {
+            const s = document.getElementById('dw-start-date').value.trim();
+            const e = document.getElementById('dw-current-date').value.trim();
+            if (s && e) {
+                const d1 = parseDDMMYYYY(s);
+                const d2 = parseDDMMYYYY(e);
+                if (d1 && d2) {
+                    const diff = Math.ceil(Math.abs(d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+                    document.getElementById('dw-days-display').value = diff;
+                } else {
+                    document.getElementById('dw-days-display').value = '';
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>
